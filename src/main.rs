@@ -47,8 +47,26 @@ occurrences that spill past the intended range.
 
 const MIN_STEP_DURATION: Duration = Duration::from_millis(500);
 
+const GIT_CMSG_SCRIPT: &str = include_str!("../scripts/git-csm.sh");
+
+const USAGE_AND_HELP: &str = include_str!("../README.md");
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let show_help = std::env::args()
+        .skip(1)
+        .any(|arg| arg == "--help" || arg == "-h");
+    if show_help {
+        println!("{}", USAGE_AND_HELP);
+        std::process::exit(0);
+    }
+    let print_script =
+        std::env::args().skip(1).any(|arg| arg == "--print-script");
+    if print_script {
+        // println! adds an extra newline (file already has trailing newline)
+        print!("{}", GIT_CMSG_SCRIPT);
+        std::process::exit(0);
+    }
     let exit_code = real_main().await;
     std::process::exit(exit_code);
 }
@@ -122,12 +140,14 @@ async fn openai_request(
     mut client: OpenAIClient,
     req: ChatCompletionRequest,
 ) -> Result<String, &'static str> {
+    let generation_msg =
+        "Generating commit message with ".to_owned() + MODEL + "...";
     let step_start = Instant::now();
     if let Some(s) = spinner {
         s.set_prefix(format!("{}", "[3/4]".bold().dimmed()));
-        s.set_message(
-            "Generating commit message with ".to_owned() + MODEL + "...",
-        );
+        s.set_message(generation_msg);
+    } else {
+        eprintln!("{}", generation_msg.as_str());
     }
 
     let result = client
