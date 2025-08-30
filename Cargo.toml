@@ -1,0 +1,21 @@
+[package]
+name = "csm"
+description = "Commit Suggest Message"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# For checking if stdout is an interactive terminal
+atty = "0.2.14"
+
+# For spinners and progress bars
+indicatif = "0.17.8"
+
+# OpenAI API client
+openai-api-rs = "6.0.10"
+
+# For coloring terminal output
+owo-colors = "4.0.0"
+
+# Async runtime
+tokio = { version = "1.47.1", features = ["macros", "rt-multi-thread"] }
