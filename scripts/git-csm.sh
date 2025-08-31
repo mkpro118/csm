@@ -114,7 +114,10 @@ git_csm() {
                 ;;
             # Any other argument starting with a dash is assumed to be for git commit.
             -*)
-                git_commit_options+=("$arg");
+                # We will supply the revision vs pathspec separator ourselves
+                if [ "$arg" != "--" ]; then
+                    git_commit_options+=("$arg");
+                fi
                 ;;
             # If it is not a flag, check if it is a valid file known to git.
             *)
